@@ -407,9 +407,14 @@ class KvawareRouter(RoutingInterface):
                 "model": endpoints[0].model_names[0],
                 "prompt": request_json.get("prompt", ""),
             }
-            body = requests.post(
-                remote_url, headers=headers, json=data, timeout=10
-            ).json()
+            loop = asyncio.get_running_loop()
+            response = await loop.run_in_executor(
+                None,
+                lambda: requests.post(
+                    remote_url, headers=headers, json=data, timeout=10
+                ),
+            )
+            body = response.json()
             token_ids = body["tokens"]
 
         event_id = "Lookup" + str(uuid.uuid4())
